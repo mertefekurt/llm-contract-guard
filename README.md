@@ -1,32 +1,49 @@
-# Llm Contract Guard
+# llm-contract-guard
 
-![Llm Contract Guard cover](assets/readme-cover.svg)
+Checks JSON produced by an LLM against a JSON Schema and explains each mismatch.
 
-Validate messy LLM JSON outputs against explicit response contracts.
+## Install
 
-`Python`
-
-## Start here
+Requires Python 3.11 or newer.
 
 ```bash
 git clone https://github.com/mertefekurt/llm-contract-guard.git
 cd llm-contract-guard
-python -m pip install -e ".[dev]"
-llm-contract-guard examples/classifier.schema.json
+python -m pip install .
 ```
 
-## Project map
+## Example
+
+```bash
+llm-contract-guard examples/model-outputs.jsonl --schema examples/classifier.schema.json
+```
 
 ```text
-.github/        CI workflow
-examples/       sample inputs
-src/            package source
-tests/          test coverage
-.gitignore      project file
+LLM contract report
+records: 3 | passed: 1 | failed: 2
+
+- ticket-102
+  $.confidence: '0.96' is not of type 'number'
+  $.needs_human_review: 'true' is not of type 'boolean'
+- ticket-103
+  $.confidence: 1.2 is greater than the maximum of 1
+  $.priority: 'critical' is not one of ['low', 'medium', 'high', 'urgent']
 ```
 
-## Repository
+## Details
 
-[Open the source on GitHub →](https://github.com/mertefekurt/llm-contract-guard)
+- `--coerce` converts simple strings such as `"0.96"` or `"true"` before validating.
+- `--fail-fast` stops at the first invalid record.
+- `--format json` prints a machine-readable report.
+- The command exits with `1` when a record breaks the contract.
 
-[MIT License](LICENSE)
+## Development
+
+```bash
+python -m pip install -e ".[dev]"
+pytest
+```
+
+## License
+
+[MIT](LICENSE)
